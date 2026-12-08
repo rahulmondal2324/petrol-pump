@@ -1,0 +1,4 @@
+import {WorkspaceReady} from '@/app/admin-loading-provider';
+import {Brand} from '../admin-ui';import {RecoveryForm} from '../recovery-form';import Link from 'next/link';
+export default async function Page({searchParams}:{searchParams:Promise<{token?:string}>}){const {token}=await searchParams;return <main className="admin-login admin-theme"><section className="login-visual"><Link href="/"><Brand/></Link><div className="login-message"><h1>Secure <em>access.</em></h1></div></section><section className="login-auth"><div className="login-inner"><p className="eyebrow">Account recovery</p><h1>Set a new password</h1>{token&&/^[0-9a-f]{64}$/.test(token)?<RecoveryForm token={token}/>:<p>Invalid reset link. <Link href="/forgot-password">Request a fresh link</Link>.</p>}</div></section><WorkspaceReady/></main>}
+

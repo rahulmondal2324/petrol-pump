@@ -1,0 +1,400 @@
+generator client {
+  provider = "prisma-client"
+  output = "../generated/prisma"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Outlet {
+  id String @id @default(uuid())
+  name String
+  address String
+  district String
+  phone String
+  hours String
+  omc String
+  dealerCode String @unique
+  demo Boolean @default(false)
+  active Boolean @default(false)
+  cutoff Int @default(360)
+  priceCutoff Int @default(360)
+  sequence Int @default(0)
+  settings Json @default("{}")
+  users User[]
+  tanks Tank[]
+  products Product[]
+  dispensers Dispenser[]
+  prices Price[]
+  events Event[]
+  periods Period[]
+  shifts Shift[]
+  feedback Feedback[]
+  jobs Job[]
+  websiteEntries WebsiteEntry[]
+  websiteEnquiries WebsiteEnquiry[]
+  websiteMedia WebsiteMedia[]
+  adminAudits AdminAudit[]
+}
+
+model WebsiteEntry {
+  id String @id @default(uuid())
+  outletId String
+  outlet Outlet @relation(fields: [outletId], references: [id])
+  kind String
+  slug String
+  title String
+  body String
+  image String?
+  published Boolean @default(false)
+  sortOrder Int @default(0)
+  startsAt DateTime? @db.Timestamptz(3)
+  endsAt DateTime? @db.Timestamptz(3)
+  data Json @default("{}")
+  created DateTime @default(now()) @db.Timestamptz(3)
+  updated DateTime @updatedAt @db.Timestamptz(3)
+  @@unique([outletId, kind, slug])
+  @@index([outletId, kind, published])
+}
+
+model WebsiteEnquiry {
+  id String @id @default(uuid())
+  reference String @unique
+  outletId String
+  outlet Outlet @relation(fields: [outletId], references: [id])
+  kind String
+  name String
+  email String
+  phone String
+  subject String
+  message String
+  data Json @default("{}")
+  status String @default("NEW")
+  reply String?
+  repliedAt DateTime? @db.Timestamptz(3)
+  attachmentName String?
+  attachmentType String?
+  attachment Bytes?
+  created DateTime @default(now()) @db.Timestamptz(3)
+  updated DateTime @updatedAt @db.Timestamptz(3)
+  mail WebsiteMail[]
+  priority String @default("NORMAL")
+  assignedTo String?
+  resolvedAt DateTime? @db.Timestamptz(3)
+  history EnquiryHistory[]
+  @@index([outletId, kind, status, created])
+}
+
+model WebsiteMedia {
+  id String @id @default(uuid())
+  outletId String
+  outlet Outlet @relation(fields: [outletId], references: [id])
+  filename String
+  mime String
+  alt String
+  content Bytes
+  checksum String
+  created DateTime @default(now()) @db.Timestamptz(3)
+  @@unique([outletId, checksum])
+}
+
+model WebsiteMail {
+  id String @id @default(uuid())
+  enquiryId String
+  enquiry WebsiteEnquiry @relation(fields: [enquiryId], references: [id])
+  purpose String
+  recipient String
+  subject String
+  body String
+  status String @default("QUEUED")
+  attempts Int @default(0)
+  nextAttempt DateTime @default(now()) @db.Timestamptz(3)
+  created DateTime @default(now()) @db.Timestamptz(3)
+  sentAt DateTime? @db.Timestamptz(3)
+  @@index([status, nextAttempt])
+}
+
+model User {
+  id String @id @default(uuid())
+  outletId String
+  outlet Outlet @relation(fields: [outletId], references: [id])
+  email String @unique
+  name String
+  password String
+  roles String[]
+  totp String?
+  lastTotp BigInt?
+  sessions Session[]
+  passwordResets PasswordReset[]
+  events Event[]
+}
+
+model Session {
+  hash String @id
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expires DateTime @db.Timestamptz(3)
+}
+
+model LoginThrottle {
+  key String @id
+  attempts Int
+  window DateTime @db.Timestamptz(3)
+}
+
+model Product {
+  id String @id @default(uuid())
+  outletId String
+  outlet Outlet @relation(fields: [outletId], references: [id])
+  code String
+  name String
+  nameBn String
+  unit String
+  fuel Boolean
+  tanks Tank[]
+  prices Price[]
+  sales SaleLine[]
+  @@unique([outletId, code])
+}
+
+model Tank {
+  id String @id @default(uuid())
+  outletId String
+  outlet Outlet @relation(fields: [outletId], references: [id])
+  productId String
+  product Product @relation(fields: [productId], references: [id])
+  label String
+  capacity Decimal @db.Decimal(18,3)
+  usable Decimal @db.Decimal(18,3)
+  basis String @default("AMBIENT")
+  held Boolean @default(false)
+  charts Chart[]
+  nozzles Nozzle[]
+  movements Movement[]
+  @@unique([outletId, label])
+}
+
+model Chart {
+  id String @id @default(uuid())
+  tankId String
+  tank Tank @relation(fields: [tankId], references: [id])
+  version String
+  points Json
+  effective DateTime @db.Timestamptz(3)
+  @@unique([tankId, version])
+}
+
+model Dispenser {
+  id String @id @default(uuid())
+  outletId String
+  outlet Outlet @relation(fields: [outletId], references: [id])
+  label String
+  nozzles Nozzle[]
+  @@unique([outletId, label])
+}
+
+model Nozzle {
+  id String @id @default(uuid())
+  dispenserId String
+  dispenser Dispenser @relation(fields: [dispenserId], references: [id])
+  tankId String
+  tank Tank @relation(fields: [tankId], references: [id])
+  label String
+  digits Int
+  effective DateTime @default(now()) @db.Timestamptz(3)
+  retired DateTime? @db.Timestamptz(3)
+  verifiedUntil DateTime? @db.Date
+  sales SaleLine[]
+  @@unique([dispenserId, label, effective])
+}
+
+model Price {
+  id String @id @default(uuid())
+  outletId String
+  outlet Outlet @relation(fields: [outletId], references: [id])
+  productId String
+  product Product @relation(fields: [productId], references: [id])
+  effective DateTime @db.Timestamptz(3)
+  until DateTime? @db.Timestamptz(3)
+  verified DateTime @db.Timestamptz(3)
+  approvedBy String
+  rate Decimal @db.Decimal(14,2)
+  provider String
+  reference String
+  checksum String
+  evidence String
+  observedAt DateTime @default(now()) @db.Timestamptz(3)
+  saleLines SaleLine[]
+  @@unique([outletId, productId, effective])
+}
+
+model Shift {
+  id String @id @default(uuid())
+  outletId String
+  outlet Outlet @relation(fields: [outletId], references: [id])
+  businessDate DateTime @db.Date
+  opened DateTime @db.Timestamptz(3)
+  closed DateTime? @db.Timestamptz(3)
+  label String
+  supervisor String
+  opening Json
+  version Int @default(1)
+  events Event[]
+  @@index([outletId, businessDate])
+}
+
+model Period {
+  outletId String
+  outlet Outlet @relation(fields: [outletId], references: [id])
+  month String
+  locked DateTime? @db.Timestamptz(3)
+  reviewer String?
+  @@id([outletId, month])
+}
+
+model Event {
+  id String @id @default(uuid())
+  outletId String
+  outlet Outlet @relation(fields: [outletId], references: [id])
+  key String
+  kind String
+  document String?
+  businessDate DateTime @db.Date
+  happened DateTime @db.Timestamptz(3)
+  created DateTime @default(now()) @db.Timestamptz(3)
+  userId String
+  user User @relation(fields: [userId], references: [id])
+  shiftId String?
+  shift Shift? @relation(fields: [shiftId], references: [id])
+  sourceId String?
+  source Event? @relation("Source", fields: [sourceId], references: [id])
+  followups Event[] @relation("Source")
+  data Json
+  journal JournalLine[]
+  movements Movement[]
+  saleLines SaleLine[]
+  tenders Tender[]
+  attachments Attachment[]
+  @@unique([outletId, key])
+  @@unique([outletId, document])
+  @@index([outletId, kind, businessDate])
+}
+
+model Attachment {
+  id String @id @default(uuid())
+  eventId String
+  event Event @relation(fields: [eventId], references: [id])
+  filename String
+  mimeType String
+  content Bytes
+  sha256 String
+  uploadedBy String
+  created DateTime @default(now()) @db.Timestamptz(3)
+  @@unique([eventId, sha256])
+}
+
+model JournalLine {
+  id String @id @default(uuid())
+  eventId String
+  event Event @relation(fields: [eventId], references: [id])
+  account String
+  party String?
+  debit Decimal @db.Decimal(18,2)
+  credit Decimal @db.Decimal(18,2)
+  @@index([account, party])
+}
+
+model Movement {
+  id String @id @default(uuid())
+  eventId String
+  event Event @relation(fields: [eventId], references: [id])
+  tankId String
+  tank Tank @relation(fields: [tankId], references: [id])
+  litres Decimal @db.Decimal(18,3)
+  value Decimal @db.Decimal(18,2)
+  basis String
+  type String
+  @@index([tankId])
+}
+
+model SaleLine {
+  id String @id @default(uuid())
+  eventId String
+  event Event @relation(fields: [eventId], references: [id])
+  productId String
+  product Product @relation(fields: [productId], references: [id])
+  nozzleId String?
+  nozzle Nozzle? @relation(fields: [nozzleId], references: [id])
+  priceId String?
+  price Price? @relation(fields: [priceId], references: [id])
+  quantity Decimal @db.Decimal(18,3)
+  rate Decimal @db.Decimal(14,2)
+  total Decimal @db.Decimal(18,2)
+}
+
+model Tender {
+  id String @id @default(uuid())
+  eventId String
+  event Event @relation(fields: [eventId], references: [id])
+  method String
+  amount Decimal @db.Decimal(18,2)
+  reference String?
+}
+
+model Feedback {
+  id String @id @default(uuid())
+  outletId String
+  outlet Outlet @relation(fields: [outletId], references: [id])
+  message String
+  created DateTime @default(now()) @db.Timestamptz(3)
+}
+
+model Job {
+  id String @id @default(uuid())
+  outletId String
+  outlet Outlet @relation(fields: [outletId], references: [id])
+  key String
+  kind String
+  status String @default("QUEUED")
+  created DateTime @default(now()) @db.Timestamptz(3)
+  completed DateTime? @db.Timestamptz(3)
+  result Json?
+  @@unique([outletId, key])
+}
+
+model AdminAudit {
+  id String @id @default(uuid())
+  outletId String
+  outlet Outlet @relation(fields: [outletId], references: [id])
+  actor String
+  module String
+  action String
+  recordId String?
+  detail Json @default("{}")
+  created DateTime @default(now()) @db.Timestamptz(3)
+  @@index([outletId, created])
+  @@index([outletId, module, created])
+}
+
+model EnquiryHistory {
+  id String @id @default(uuid())
+  enquiryId String
+  enquiry WebsiteEnquiry @relation(fields: [enquiryId], references: [id])
+  actor String
+  oldStatus String
+  newStatus String
+  note String
+  reply String?
+  created DateTime @default(now()) @db.Timestamptz(3)
+  @@index([enquiryId, created])
+}
+
+model PasswordReset {
+  hash String @id
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expires DateTime @db.Timestamptz(3)
+  @@index([userId])
+}

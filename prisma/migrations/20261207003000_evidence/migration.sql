@@ -1,0 +1,11 @@
+CREATE TABLE "Attachment" (
+  "id" TEXT PRIMARY KEY,
+  "eventId" TEXT NOT NULL REFERENCES "Event"("id") ON DELETE RESTRICT ON UPDATE CASCADE,
+  "filename" TEXT NOT NULL,
+  "mimeType" TEXT NOT NULL,
+  "content" BYTEA NOT NULL,
+  "sha256" TEXT NOT NULL,
+  "uploadedBy" TEXT NOT NULL,
+  "created" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE ("eventId","sha256")
+);

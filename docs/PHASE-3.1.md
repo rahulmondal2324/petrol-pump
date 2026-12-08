@@ -1,0 +1,29 @@
+# Phase 3.1 — Automotive fuel gauge loader
+
+The previous rotating energy ring has been replaced with an original SVG/CSS instrument in the existing navy, orange and white Riverbend identity. The loader is an overlay, not a new public page, dependency or replacement for business logic.
+
+## Preview
+
+The local existing synthetic demo runs at http://127.0.0.1:3346/admin. Sign in with the configured demo password. Slow sign-in, saving records, CMS publication, media upload or Excel/PDF export displays the gauge; very fast requests intentionally complete without flashing an overlay. For visual inspection with fast local data, browser network throttling may be used. Throttling is not present in the production code.
+
+## Architecture and integration
+
+- `app/admin-loading-provider.tsx` is mounted once in `app/layout.tsx`; the previous page-local providers are removed. The public website does not register loading operations. A unique operation ID is registered, updated and released independently; one overlay remains active until the final request settles. `lib/loading-state.ts` contains the pure registry and measured byte-progress logic.
+- `app/fuel-gauge.tsx` draws the semicircular track, illuminated marks, E/F indicators, fuel pump, moving needle and progress meter with SVG and CSS. The existing logo is shared through `app/admin-brand.tsx`. CSS transforms, opacity, a high overlay stacking order, inert background, screen-reader announcements, responsive sizing and reduced-motion support are provided. The 120 ms reveal threshold prevents flashes on very fast requests, while the 170 ms exit only animates dismissal; the underlying request is never delayed.
+- `useOperation(pending,result,message)` bridges existing React actions and transitions, releasing IDs on completion or unmount and queuing notifications only after the result. `useAdminActionState` converts unexpected transport failures into a safe error result and toast rather than reporting success. `useLoading()` exposes `start`, `register`, `finish` and `notify` for explicitly managed asynchronous work. Use the same request ID for progress updates and call `finish` in `finally`. The overlay releases immediately when all operations settle; toast presentation follows the exit animation.
+- Existing operational entry, price, import, settings, staff account, CMS content, station listing, promotions, banner, testimonial, FAQ, enquiry, franchise, permission, media upload/deletion, evidence, sign-in, sign-out and password recovery flows now use context-specific messages. Content publication and support resolution select the message from the submitted form. Report generation uses a router transition; background refresh and ordinary query navigation do not intentionally block the viewport. Protected record and staff navigation uses client link pending state rather than a streamed loading page, preserving unauthorized/missing record HTTP behavior.
+- Report CSV/XLSX/PDF exports have operation-specific messages, actual byte-based percentages when an unencoded Content-Length is known, a cancellation button, abort-on-unmount and a 60-second request timeout. The existing export routes, authentication and file formats are unchanged; responses now supply exact Content-Length. An expired or unauthorized session yields a safe error instead of a success notification. Report generation and an export can run concurrently without one hiding the other.
+- React server actions upload through Next.js's framework-owned transport, which does not expose upload-byte progress or cancellation to these forms. These uploads use an honest indeterminate bar. They retain the native pending disable behavior. A 120-second watchdog releases the overlay and warns of an uncertain outcome if an action has not settled; it does NOT claim cancellation or re-enable a pending mutation. Check the record before retrying. No fake progress percentage or artificial network delay is used.
+
+## Scope
+
+No database schema changes, business posting changes, new external services or package dependencies. No public marketing pages or assets were redesigned. Existing Phase 3 limitations remain unchanged: the integration covers operations present in the project; it does not invent bulk or CRUD features that were not implemented in earlier phases. Direct SSR cannot display client UI before the first response bytes/hydration. The loader is mounted at the root and uses one overlay; initial admin route fallback registers after hydration. Existing permission checks remain server-side. Operational entry controls now wait for their existing idempotency key to be initialised, preventing pre-hydration input loss.
+
+## Verification
+
+- TypeScript and Next.js production build: passed.
+- 26 Node/PostgreSQL tests passed, including registry independence and measured-progress calculation; no tests skipped.
+- Final full browser regression: 19/19 tests passed in 38.8 seconds on a fresh migrated synthetic database. Six new loader cases were added without removing baseline tests.
+- Browser checks simulate realistic slow requests through Playwright interception, not production code. They verify successful and failed login, single overlay with the underlying interface inert, real Excel/PDF downloads, report generation, simultaneous report/download requests, cancellable export, simulated network failure, timeout, session expiration, actual validated image upload, reduced motion and mobile sizing.
+- A regression discovered during testing (streamed protected record fallback could produce a 200 response instead of 404) was fixed by using pending client links instead of the new streaming fallback for protected record/staff routes. Existing access-denial status was verified after the fix.
+- Desktop and mobile real-loader visual reviews confirmed a centered gauge, legible typography, responsive sizing and no observed page exceptions.
