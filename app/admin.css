@@ -40,3 +40,19 @@
 .inline-link-pending{display:inline-block;width:9px;height:9px;margin-inline-start:6px;vertical-align:middle;background:#ff641f;border-radius:50%;animation:inline-link-pulse .75s ease-in-out infinite alternate}@keyframes inline-link-pulse{from{opacity:.35;transform:scale(.75)}to{opacity:1;transform:scale(1)}}@media(prefers-reduced-motion:reduce){.inline-link-pending{animation:none}}
 /* Administrative error recovery only; the public 404 and normal layouts remain unchanged. */
 .admin-theme.admin-error{min-height:100vh;display:grid;place-items:center;padding:24px;background:#101c2b;color:#f4f7fa}.admin-error-card{width:min(100%,520px);padding:30px;border:1px solid #53616e;border-radius:18px;background:#162535;box-shadow:0 20px 50px #0005}.admin-error-card .admin-brand{margin:0 auto 24px;width:max-content;color:#fff;text-align:left}.admin-error-card h1{font-size:clamp(24px,5vw,32px);line-height:1.15;letter-spacing:-.025em;color:#fff}.admin-error-card p{color:#c4d0dd}.admin-error-card .admin-error-kicker{font-size:10px;letter-spacing:.15em;font-weight:700;color:#ffb45f}.admin-error-actions{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:14px;margin-top:18px}.admin-error-actions a{color:#ffad68;font-weight:600}.admin-error-actions button{color:#101c2b}
+.record-heading .actions{align-items:center}
+.record-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:14px 0 20px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.record-summary>div,.record-data-field{display:grid;gap:7px;min-width:0;border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--subtle)}
+.record-summary>div>span,.record-data-field dt{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.045em;font-weight:650}
+.record-summary strong{font-size:15px;justify-self:start}
+.record-data-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.record-data-field dd{margin:0;line-height:1.5;min-width:0;overflow-wrap:anywhere}
+.record-data-wide{grid-column:1/-1;background:transparent}
+.record-data-table{max-width:100%;border:1px solid var(--line);border-radius:8px}
+.record-data-table table{width:100%;font-size:13px}
+.record-data-table th{white-space:nowrap}
+.record-data-table td{min-width:105px}
+.record-data-table td strong{white-space:nowrap}
+.record-value-list{margin:.3rem 0;padding-left:1.2rem}
+@media(max-width:700px){.record-summary,.record-data-grid{grid-template-columns:1fr}.record-data-table td{min-width:100px}.record-heading .actions{width:100%}}
+@media print{.record-heading .actions{display:none}.record-data-table{overflow:visible}.record-data-table table{font-size:9pt}.record-data-table td{min-width:0}}

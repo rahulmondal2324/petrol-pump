@@ -5,7 +5,9 @@ const globalDb = globalThis as typeof globalThis & { forecourtDb?: PrismaClient 
 export function database() {
   if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is required');
   return globalDb.forecourtDb ??= new PrismaClient({
-    adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
+    // The PostgreSQL adapter serializes and normalizes timestamps as UTC.
+    // Keep every connection in UTC; format customer-facing times in IST.
+    adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL, options: '-c TimeZone=UTC' }),
   });
 }
 
