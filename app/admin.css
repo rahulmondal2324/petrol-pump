@@ -1,4 +1,4 @@
-/* Phase 3 — admin-only design tokens, matching Riverbend public brand. */
+/* Phase 3 — admin-only design tokens, matching Rahul Power Station public brand. */
 .admin-theme,.admin-loading,.toast-stack{--ink:#142235;--muted:#627187;--line:#e0e6ed;--bg:#f1f4f8;--white:#fff;--forest:#101c2b;--green:#ba3f0a;--lime:#ff641f;--cream:#f6f8fa;--red:#b52d34;--orange:#ff641f;--radius:12px;--shadow:0 3px 14px #12233b08;--ease:180ms ease;--surface:#fff;--subtle:#f6f8fb;color:var(--ink);font-family:"Segoe UI",Arial,sans-serif}
 .admin-theme.dark{--ink:#e7edf5;--muted:#9baabe;--line:#334358;--bg:#0d1623;--white:#152235;--surface:#152235;--subtle:#1b2b3e;--green:#ff8d55;--forest:#111d2c;--cream:#1b2b3e;--red:#ff9298;color-scheme:dark}
 .workspace.admin-theme{grid-template-columns:252px minmax(0,1fr);background:var(--bg);transition:grid-template-columns var(--ease);min-height:100vh}
@@ -56,3 +56,12 @@
 .record-value-list{margin:.3rem 0;padding-left:1.2rem}
 @media(max-width:700px){.record-summary,.record-data-grid{grid-template-columns:1fr}.record-data-table td{min-width:100px}.record-heading .actions{width:100%}}
 @media print{.record-heading .actions{display:none}.record-data-table{overflow:visible}.record-data-table table{font-size:9pt}.record-data-table td{min-width:0}}
+.audit-detail{min-width:230px;max-width:440px}
+.audit-detail .record-data-grid{grid-template-columns:1fr}
+.ticket .record-data-grid{margin-top:12px}
+.record-data-table td{vertical-align:top}
+.record-payment{margin-block:20px 8px}
+.record-payment h3{margin-bottom:10px}
+.record-attachments{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.record-panel .record-summary{margin-top:16px}
+@media print{.receipt .record-summary{grid-template-columns:1fr;gap:4px;padding:4px 0}.receipt .record-summary>div{padding:4px;gap:2px}.receipt .record-summary strong{font-size:10pt}}

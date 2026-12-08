@@ -6,7 +6,7 @@ import type {LoadingOperation} from '@/lib/loading-state';
 export function FuelGauge({operation,active,count,bootstrap=false,exiting=!active}:{operation:LoadingOperation;active:boolean;count:number;bootstrap?:boolean;exiting?:boolean}){
  const id=useId(),dialog=useRef<HTMLDivElement>(null);
  useEffect(()=>{if(!active)return;const previous=document.activeElement as HTMLElement|null;dialog.current?.focus({preventScroll:true});return()=>{if(previous?.isConnected&&!previous.matches(':disabled'))previous.focus({preventScroll:true})}},[active]);
- const ticks=Array.from({length:21},(_,i)=>{const a=Math.PI+i*Math.PI/20,outer=109,inner=i%5===0?91:101;return {x1:160+inner*Math.cos(a),y1:139+inner*Math.sin(a),x2:160+outer*Math.cos(a),y2:139+outer*Math.sin(a),major:i%5===0}});
+ const ticks=Array.from({length:21},(_,i)=>{const a=Math.PI+i*Math.PI/20,outer=109,inner=i%5===0?91:101;return {x1:(160+inner*Math.cos(a)).toFixed(4),y1:(139+inner*Math.sin(a)).toFixed(4),x2:(160+outer*Math.cos(a)).toFixed(4),y2:(139+outer*Math.sin(a)).toFixed(4),major:i%5===0}});
  const progress=operation.progress;
  return <div className={'admin-loading fuel-overlay '+(bootstrap?'fuel-overlay-bootstrap ':'')+(exiting?'fuel-overlay-exit':'')} data-testid="fuel-loader" role="dialog" aria-modal={active||undefined} aria-label="Workspace loading" aria-hidden={!active||undefined} ref={dialog} tabIndex={-1}>
   <section className="fuel-loader-card">
@@ -26,7 +26,7 @@ export function FuelGauge({operation,active,count,bootstrap=false,exiting=!activ
    </div>
    <div className="fuel-loader-status" aria-live="polite" aria-atomic="true"><span className="fuel-loader-kicker"><i/> WORKSPACE IN MOTION</span><strong>{operation.message}</strong><small>{count>1?`${count} operations in progress`:'Connecting securely to your workspace'}</small></div>
    <div className="fuel-progress" role="progressbar" aria-label="Request progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}><span className={progress===undefined?'indeterminate':'determinate'} style={progress===undefined?undefined:{width:`${progress}%`}}/></div>
-   <div className="fuel-loader-foot"><span>{progress===undefined?'PLEASE WAIT':`${progress}% RECEIVED`}</span><span>RIVERBEND SECURE SYSTEM</span></div>
+   <div className="fuel-loader-foot"><span>{progress===undefined?'PLEASE WAIT':`${progress}% RECEIVED`}</span><span>RAHUL POWER SECURE SYSTEM</span></div>
    {bootstrap&&<div className="fuel-bootstrap-help"><strong>Workspace temporarily unavailable</strong><small>Loading is taking longer than expected. Check your connection and try again.</small><a href="">Reload workspace</a></div>}{active&&operation.cancel&&<button type="button" className="fuel-cancel" onClick={operation.cancel}>Cancel download</button>}
   </section>
  </div>

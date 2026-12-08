@@ -7,7 +7,7 @@ import { currentUser } from './auth';
 import { contentInput, contactInput } from './website-validation';
 import { imagePaths } from './site-data';
 import { z } from 'zod';
-import {supportStatuses,franchiseStatuses,priorities,isResolved} from './enquiry-workflow';
+import {supportStatuses,priorities,isResolved} from './enquiry-workflow';
 
 export type WebResult={ok:boolean;message:string};
 const val=(form:FormData,key:string)=>String(form.get(key)??'').trim();
@@ -41,7 +41,7 @@ export async function submitWebsiteEnquiry(_previous:WebResult,form:FormData):Pr
   try{
     const ratings=Object.fromEntries(['overall','fuel','staff','cleanliness','facility'].filter(key=>form.has('rating-'+key)).map(key=>[key,val(form,'rating-'+key)]));
     const payload=contactInput.parse({kind:val(form,'kind'),name:val(form,'name'),email:val(form,'email'),phone:val(form,'phone'),station:val(form,'station'),category:val(form,'category'),subject:val(form,'subject'),message:val(form,'message'),consent:form.get('consent')==='on',
-      visitDate:val(form,'visitDate'),visitTime:val(form,'visitTime'),ratings,company:val(form,'company'),location:val(form,'location'),experience:val(form,'experience'),land:val(form,'land'),investment:val(form,'investment')});
+      visitDate:val(form,'visitDate'),visitTime:val(form,'visitTime'),ratings});
     const db=database(),head=await headers();
     const address=head.get('x-real-ip')??head.get('x-forwarded-for')?.split(',')[0]?.trim()??'local';
     if(!await throttle(rateKey('website:'+address+':'+payload.email.toLowerCase())))return {ok:false,message:'Too many submissions. Please wait 15 minutes and retry.'};
@@ -67,7 +67,7 @@ export async function submitWebsiteEnquiry(_previous:WebResult,form:FormData):Pr
       const record=await tx.websiteEnquiry.create({data:{reference,outletId,kind,name,email,phone,subject,message,data,
         ...(file?{attachmentName:file.filename,attachmentType:file.mime,attachment:file.content}:{})}});
       if(!root.demo){
-        const messages=[{purpose:'ACK',recipient:email,subject:'Forecourt enquiry '+reference,body:'Thank you for contacting us. Your reference is '+reference+'. Our team will review your enquiry.'}];
+        const messages=[{purpose:'ACK',recipient:email,subject:'Rahul Power Station enquiry '+reference,body:'Thank you for contacting us. Your reference is '+reference+'. Our team will review your enquiry.'}];
         if(process.env.WEBSITE_ADMIN_EMAIL)messages.push({purpose:'ADMIN',recipient:process.env.WEBSITE_ADMIN_EMAIL,subject:'New website enquiry '+reference,body:'A new website enquiry is available in the secure admin inbox. Reference '+reference});
         await tx.websiteMail.createMany({data:messages.map(m=>({...m,enquiryId:record.id}))});
       }
@@ -75,7 +75,7 @@ export async function submitWebsiteEnquiry(_previous:WebResult,form:FormData):Pr
     return {ok:true,message:(kind==='FEEDBACK'?'Feedback reference ': 'Enquiry reference ')+reference};
   }catch(error){return failure(error);}
 }
-const dataKeys=['subtitle','eyebrow','benefit','category','stations','terms','redemption','rating','reviewDate','station','address','city','pin','hours','phone','type','facilities','grades','lat','lng','email','socialFacebook','socialInstagram','socialLinkedIn','seoTitle','seoDescription','footer','process','eligibility','regions','mission','vision','history','values'] as const;
+const dataKeys=['subtitle','eyebrow','benefit','category','stations','terms','redemption','rating','reviewDate','station','address','city','pin','hours','phone','type','facilities','grades','lat','lng','email','socialFacebook','socialInstagram','socialLinkedIn','seoTitle','seoDescription','footer','mission','vision','history','values'] as const;
 export async function saveWebsiteContent(_previous:WebResult,form:FormData):Promise<WebResult>{
   const user=await owner();if(!user)return {ok:false,message:'Permission denied.'};
   try{
@@ -135,7 +135,7 @@ export async function updateWebsiteEnquiry(_previous:WebResult,form:FormData):Pr
     const result=await db.$transaction(async tx=>{
       const entry=await tx.websiteEnquiry.findFirst({where:{id,outletId:user.outletId}});
       if(!entry)return false;
-      if(!(entry.kind==='FRANCHISE'?franchiseStatuses:supportStatuses as readonly string[]).includes(status as never))return false;
+      if(!['CONTACT','FEEDBACK'].includes(entry.kind)||!(supportStatuses as readonly string[]).includes(status))return false;
       if(assignedTo&&!await tx.user.findFirst({where:{id:assignedTo,outletId:user.outletId},select:{id:true}}))return false;
       const changed=reply&&reply!==entry.reply;
       await tx.websiteEnquiry.update({where:{id},data:{status,priority,assignedTo,resolvedAt:isResolved(status)?entry.resolvedAt??new Date():null,reply:reply||entry.reply,...(changed?{repliedAt:new Date()}:{})}});

@@ -1,11 +1,12 @@
 import { database, demoMode } from './db.ts';
 import { inr, publicWindow } from './calc.ts';
+import {BRAND_NAME,retiredWebsiteContent,stationOwnership} from './brand.ts';
 
 export const imagePaths={
   bannerOne:'/marketing/banner-1.webp', bannerTwo:'/marketing/banner-2.webp',
   hero:'/marketing/hero.webp', story:'/marketing/story.webp', petrol:'/marketing/petrol.webp', diesel:'/marketing/diesel.webp',
   ev:'/marketing/ev.webp', store:'/marketing/store.webp', wash:'/marketing/wash.webp', air:'/marketing/air.webp',
-  night:'/marketing/night.webp', partner:'/marketing/partner.webp', delivery:'/marketing/delivery.webp', staff:'/marketing/staff.webp',
+  night:'/marketing/night.webp', delivery:'/marketing/delivery.webp', staff:'/marketing/staff.webp',
   offer:'/marketing/offer.webp', exterior:'/marketing/exterior.webp'
 };
 export const entryTypes=['settings','hero','about','service','station','offer','testimonial','faq','safety','page'] as const;
@@ -32,7 +33,7 @@ export async function siteData(){
     websiteEntries:{where:{published:true},orderBy:[{sortOrder:'asc'},{title:'asc'}]}
   }}).catch(()=>[]);
   const root=outlets[0];
-  const entries:Entry[]=(root?.websiteEntries??[]).map(e=>({...e,data:e.data as Record<string,unknown>}));
+  const entries:Entry[]=(root?.websiteEntries??[]).filter(e=>!retiredWebsiteContent(e)).map(e=>({...e,data:e.data as Record<string,unknown>}));
   const get=(kind:string)=>entries.filter(e=>e.kind===kind);
   const settings=get('settings')[0];
   const meta=settings?.data??{};
@@ -43,7 +44,7 @@ export async function siteData(){
     const p=primary?.data as Record<string,unknown>|undefined;
     const baseSlug=slugify(outlet.name)||'station';
     const real:Station={id:outlet.id,slug:baseSlug+'-'+outlet.id.slice(0,8),name:outlet.name,address:outlet.address,city:outlet.district,pin:asText(p?.pin),hours:outlet.hours,
-      phone:outlet.demo?'':outlet.phone,type:asText(p?.type)||'Dealer-operated',facilities:list(p?.facilities??settings?.facilities),grades:outlet.products.map(v=>v.name),
+      phone:outlet.demo?'':outlet.phone,type:stationOwnership(p?.type),facilities:list(p?.facilities??settings?.facilities),grades:outlet.products.map(v=>v.name),
       image:safeImage(primary?.image,imagePaths.exterior),lat:coordinate(p?.lat,90),lng:coordinate(p?.lng,180),demo:outlet.demo,featured:p?.featured===true,
       description:primary?.body??'Check this location for its available fuel and facilities.',
       priceRows:outlet.products.map(product=>{
@@ -53,12 +54,12 @@ export async function siteData(){
     const extra:Station[]=directory.filter(e=>e.slug!=='main').map(e=>{
       const d=e.data as Record<string,unknown>;
       return {id:e.id,slug:e.slug,name:e.title,address:asText(d.address),city:asText(d.city),pin:asText(d.pin),hours:asText(d.hours),phone:outlet.demo?'':asText(d.phone),
-        type:asText(d.type)||'Franchise-operated',facilities:list(d.facilities),grades:list(d.grades),image:safeImage(e.image,imagePaths.exterior),
+        type:stationOwnership(d.type),facilities:list(d.facilities),grades:list(d.grades),image:safeImage(e.image,imagePaths.exterior),
         lat:coordinate(d.lat,90),lng:coordinate(d.lng,180),demo:outlet.demo,featured:d.featured===true,description:e.body,priceRows:[]};
     });
     return [real,...extra];
   });
-  return {name:root?.name??'Forecourt',demo:root?.demo??false,root,stations,meta,settings,hero:get('hero'),about:get('about'),services:get('service'),offers:get('offer').filter(e=>activeOffer(e,now)),testimonials:get('testimonial'),faqs:get('faq'),safety:get('safety'),pages:get('page')};
+  return {name:BRAND_NAME,demo:root?.demo??false,root,stations,meta,settings,hero:get('hero'),about:get('about'),services:get('service'),offers:get('offer').filter(e=>activeOffer(e,now)),testimonials:get('testimonial'),faqs:get('faq'),safety:get('safety'),pages:get('page')};
 }
 export type SiteData=Awaited<ReturnType<typeof siteData>>;
 export function stationMatches(station:Station,query:string,filters:string[]){

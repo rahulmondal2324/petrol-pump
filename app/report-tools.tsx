@@ -19,7 +19,7 @@ export function ExportButtons({query,endpoint='/api/export'}:{query:string;endpo
    let blob:Blob;
    if(response.body&&size>0){const reader=response.body.getReader(),chunks:Uint8Array<ArrayBuffer>[]=[];let bytes=0;try{for(;;){const {value,done}=await reader.read();if(done)break;const copy=new Uint8Array(value);chunks.push(copy);bytes+=copy.length;if(request.current?.id===id)api.register({id,message,cancel,progress:operationProgress(bytes,size)})}}finally{reader.releaseLock()}blob=new Blob(chunks,{type})}else blob=await response.blob();
    if(signal.aborted||request.current?.id!==id)return;
-   const href=URL.createObjectURL(blob),a=document.createElement('a');a.href=href;a.download=response.headers.get('Content-Disposition')?.match(/filename="([^"]+)"/)?.[1]??'riverbend-report.'+format;a.click();setTimeout(()=>URL.revokeObjectURL(href),2000);api.notify(true,'Report exported successfully.');
+   const href=URL.createObjectURL(blob),a=document.createElement('a');a.href=href;a.download=response.headers.get('Content-Disposition')?.match(/filename="([^"]+)"/)?.[1]??'rahul-power-report.'+format;a.click();setTimeout(()=>URL.revokeObjectURL(href),2000);api.notify(true,'Report exported successfully.');
   }catch(error){if(request.current?.id===id)api.notify(false,controller.signal.aborted?'Report download cancelled.':timeout.aborted?'Report download timed out. Please retry.':error instanceof Error&&error.message.startsWith('Session')?error.message:error instanceof Error&&error.message.startsWith('This report')?error.message:'Unable to export this report. Please retry.');}
   finally{api.finish(id);if(request.current?.id===id){request.current=null;setPending(false)}}
  }

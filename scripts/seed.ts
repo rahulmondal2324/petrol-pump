@@ -25,7 +25,7 @@ try{
     console.log('Live owner created. Sign in and configure the outlet.');
   }else{
     const password=required('DEMO_PASSWORD',12);
-    const outlet=await db.outlet.upsert({where:{dealerCode:'DEMO-WB-01'},update:{},create:{name:'Riverbend Fuel Station',address:'Synthetic outlet, Hooghly district',
+    const outlet=await db.outlet.upsert({where:{dealerCode:'DEMO-WB-01'},update:{},create:{name:'Rahul Power Station',address:'Synthetic outlet, Hooghly district',
       district:'Hooghly',hours:'Open 24 hours',phone:'Demo',omc:'Synthetic OMC',dealerCode:'DEMO-WB-01',demo:true,settings:{facilities:'Petrol, diesel, air and drinking water'}}});
     for(const role of roles){
       const email=role+'@forecourt.example';

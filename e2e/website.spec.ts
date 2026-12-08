@@ -8,7 +8,7 @@ test('all public routes, images and responsive navigation work',async({page})=>{
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto('/');await expect(page.getByRole('heading',{level:1})).toContainText('Fuel your journey');
   await expect(page.locator('.m-hero img')).toBeVisible();await expect.poll(()=>page.locator('.m-hero img').evaluate((el:HTMLImageElement)=>el.naturalWidth)).toBeGreaterThan(0);
-  for(const path of ['/about','/stations','/services','/offers','/franchise','/feedback','/contact','/privacy','/terms']){
+  for(const path of ['/about','/stations','/services','/offers','/feedback','/contact','/privacy','/terms']){
     const res=await page.goto(path);expect(res?.status()).toBe(200);await expect(page.getByRole('heading',{level:1})).toBeVisible();
   }
   await page.setViewportSize({width:390,height:844});await page.goto('/');
@@ -22,13 +22,13 @@ test('station finder filters, map fallback and station/service detail',async({pa
   await page.goto('/stations');await page.getByRole('textbox',{name:'Search stations'}).fill('Hooghly');await expect(page.getByText('1 station found')).toBeVisible();
   await page.getByRole('button',{name:'EV charging',exact:true}).click();await expect(page.getByText('No stations match your search.')).toBeVisible();
   await page.getByRole('button',{name:'EV charging',exact:true}).click();await page.getByRole('button',{name:'Map',exact:true}).click();await expect(page.getByText('Map coordinates have not been verified',{exact:false})).toBeVisible();
-  await page.getByRole('link',{name:'View station'}).click();await expect(page.getByRole('heading',{name:'Riverbend Fuel Station'})).toBeVisible();await expect(page.getByRole('heading',{name:'Verified fuel prices'})).toBeVisible();
+  await page.getByRole('link',{name:'View station'}).click();await expect(page.getByRole('heading',{name:'Rahul Power Station'})).toBeVisible();await expect(page.getByRole('heading',{name:'Verified fuel prices'})).toBeVisible();
   await page.goto('/services/petrol');await expect(page.getByRole('heading',{level:1})).toHaveText('Regular petrol');
 });
-test('contact, feedback and franchise persist and owner can review',async({page})=>{
+test('contact and feedback persist and owner can review',async({page})=>{
   await page.goto('/contact');await contactFields(page,'Contact');await page.getByLabel('Your message').fill('Synthetic contact test.');await page.getByRole('button',{name:/Send enquiry/}).click();await expect(page.getByRole('status')).toContainText('Enquiry reference');
-  await page.goto('/feedback?category=complaint');await contactFields(page,'Feedback');await page.getByLabel('Station (required)').selectOption({label:'Riverbend Fuel Station'});await expect(page.getByLabel('Enquiry category')).toHaveValue('Service complaint');for(const group of ['Overall experience','Fuel service','Staff behaviour','Cleanliness','Facilities'])await page.getByRole('group',{name:group}).getByRole('radio',{name:'5 stars'}).check();await page.getByLabel('Complaint details').fill('Synthetic feedback test.');await page.getByRole('button',{name:/Submit feedback/}).click();await expect(page.getByRole('status')).toContainText('Feedback reference');
-  await page.goto('/franchise');await contactFields(page,'Franchise');await page.getByLabel('Preferred location').fill('Hooghly');await page.getByLabel('Business experience').fill('Synthetic business experience');await page.getByLabel('Additional information').fill('Synthetic franchise test.');await page.getByRole('button',{name:/Send franchise enquiry/}).click();await expect(page.getByRole('status')).toContainText('Enquiry reference');
+  await page.goto('/feedback?category=complaint');await contactFields(page,'Feedback');await page.getByLabel('Station (required)').selectOption({label:'Rahul Power Station'});await expect(page.getByLabel('Enquiry category')).toHaveValue('Service complaint');for(const group of ['Overall experience','Fuel service','Staff behaviour','Cleanliness','Facilities'])await page.getByRole('group',{name:group}).getByRole('radio',{name:'5 stars'}).check();await page.getByLabel('Complaint details').fill('Synthetic feedback test.');await page.getByRole('button',{name:/Submit feedback/}).click();await expect(page.getByRole('status')).toContainText('Feedback reference');
+  await page.goto('/franchise');await expect(page).toHaveURL(/\/stations$/);
   await login(page);await page.goto('/admin/website?tab=inbox');const row=page.locator('details').filter({hasText:'Contact '+runId});await expect(row).toBeVisible();await row.locator('summary').click();await row.getByLabel('Status').selectOption('RESOLVED');await row.getByLabel('Customer reply').fill('Synthetic response.');await row.getByRole('button',{name:'Save status and reply'}).click();await expect(row.getByRole('status')).toContainText('Enquiry updated');
 });
 test('CMS publishes and unpublishes time-bounded offers',async({page})=>{

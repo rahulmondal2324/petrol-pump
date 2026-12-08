@@ -8,7 +8,7 @@ test('admin theme, navigation, responsive layout and real report exports',async(
  await page.getByRole('button',{name:'Switch to dark mode'}).click();await expect(page.locator('.workspace')).toHaveClass(/dark/);
  await page.getByRole('link',{name:'30 days',exact:true}).click();await expect(page.locator('.trend-column')).toHaveCount(30);await expect(page.locator('.workspace')).toHaveClass(/dark/);
  await page.getByRole('button',{name:'Switch to light mode'}).click();
- await page.goto('/admin/digital-reports?report=stations');await expect(page.getByRole('heading',{name:'Station directory',exact:true})).toBeVisible();await expect(page.getByText('Riverbend Fuel Station',{exact:true}).first()).toBeVisible();
+ await page.goto('/admin/digital-reports?report=stations');await expect(page.getByRole('heading',{name:'Station directory',exact:true})).toBeVisible();await expect(page.getByText('Rahul Power Station',{exact:true}).first()).toBeVisible();
  for(const [format,mime] of [['csv','text/csv'],['xlsx','spreadsheetml'],['pdf','application/pdf']]){const res=await page.request.get('/api/digital-export?report=stations&format='+format);expect(res.ok()).toBeTruthy();expect(res.headers()['content-type']).toContain(mime);expect((await res.body()).length).toBeGreaterThan(50)}
  await page.goto('/admin/team');await expect(page.getByRole('heading',{name:'Users & permissions'})).toBeVisible();
  await page.goto('/admin/activity');await expect(page.getByRole('heading',{name:'Activity log'})).toBeVisible();

@@ -20,7 +20,7 @@ export async function requestReset(_previous:{ok:boolean;message:string},form:Fo
   await db.$transaction([db.passwordReset.deleteMany({where:{userId:user.id}}),db.passwordReset.create({data:{hash,userId:user.id,expires:expiry}})]);
   const link=new URL('/reset-password',base);link.searchParams.set('token',token);
   const transport=nodemailer.createTransport({host:process.env.SMTP_HOST,port:Number(process.env.SMTP_PORT||587),secure:process.env.SMTP_SECURE==='true',requireTLS:process.env.SMTP_SECURE!=='true',auth:process.env.SMTP_USER?{user:process.env.SMTP_USER,pass:process.env.SMTP_PASSWORD??''}:undefined,connectionTimeout:10000,greetingTimeout:10000,socketTimeout:20000});
-  try{await transport.sendMail({from:process.env.SMTP_FROM,to:user.email,subject:'Riverbend workspace password reset',text:'Use this one-time link within 30 minutes: '+link.toString()+'\nIf you did not request a reset, ignore this message. Your authenticator is not changed.'})}catch{await db.passwordReset.deleteMany({where:{hash}})}
+  try{await transport.sendMail({from:process.env.SMTP_FROM,to:user.email,subject:'Rahul Power Station workspace password reset',text:'Use this one-time link within 30 minutes: '+link.toString()+'\nIf you did not request a reset, ignore this message. Your authenticator is not changed.'})}catch{await db.passwordReset.deleteMany({where:{hash}})}
  }catch{}
  return generic;
 }

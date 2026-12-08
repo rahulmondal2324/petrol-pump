@@ -5,16 +5,17 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { useActionState,useEffect,useMemo,useRef,useState } from 'react';
 import { submitWebsiteEnquiry,type WebResult } from '@/lib/website-actions';
 import type { Station } from '@/lib/site-data';
+import {BRAND_MARK,BRAND_TAGLINE} from '@/lib/brand';
 
 const initial:WebResult={ok:false,message:''};
-const nav=[['/','Home'],['/about','About us'],['/stations','Find a station'],['/services','Fuel & services'],['/offers','Offers'],['/franchise','Franchise'],['/feedback','Feedback'],['/contact','Contact']];
+const nav=[['/','Home'],['/about','About us'],['/stations','Find a station'],['/services','Fuel & services'],['/offers','Offers'],['/feedback','Feedback'],['/contact','Contact']];
 type Slide={title:string;body:string;image:string;eyebrow:string};
 export function HeroCarousel({slides,name,location,bn,demo}:{slides:Slide[];name:string;location:string;bn:boolean;demo:boolean}){
   const [index,setIndex]=useState(0);
   const slide=slides[index%slides.length],parts=slide.title.split('. ');
   const cycle=(delta:number)=>setIndex(n=>(n+delta+slides.length)%slides.length);
   return <section className="m-hero">
-    <div key={slide.image+index} className="m-photo m-hero-photo"><Image src={slide.image} alt="Illustrative premium fuel station and vehicles" fill sizes="100vw" priority={index===0} unoptimized={slide.image.startsWith('/api/')}/></div>
+    <div key={slide.image+index} className="m-photo m-hero-photo"><Image src={slide.image} alt="Illustrative premium fuel station and vehicles" fill sizes="(max-width: 760px) 1200px, 100vw" priority={index===0} quality={90} unoptimized={slide.image.startsWith('/api/')}/></div>
     <div className="m-hero-overlay"/><div className="m-wrap m-hero-inner">
       <div className="m-hero-copy" key={index}><p className="m-kicker"><i/>{demo?(bn?'নমুনা আউটলেট':'Demonstration outlet'):slide.eyebrow}</p>
         <h1>{bn?<>{'আপনার যাত্রার'}<br/><em>{'শক্তি আমরা।'}</em></>:<><span>{parts[0]}{parts.length>1?'.':''}</span>{parts.length>1&&<em>{parts.slice(1).join('. ')}</em>}</>}</h1>
@@ -32,12 +33,12 @@ export function PublicHeader({name}:{name:string}){
   const [open,setOpen]=useState(false),[scrolled,setScrolled]=useState(false);
   useEffect(()=>{const onScroll=()=>setScrolled(window.scrollY>30);onScroll();window.addEventListener('scroll',onScroll,{passive:true});return ()=>window.removeEventListener('scroll',onScroll)},[]);
   useEffect(()=>{if(!open)return;const close=(e:KeyboardEvent)=>{if(e.key==='Escape')setOpen(false)};document.addEventListener('keydown',close);return ()=>document.removeEventListener('keydown',close)},[open]);
-  const langs=['হোম','আমাদের সম্পর্কে','স্টেশন খুঁজুন','জ্বালানি ও পরিষেবা','অফার','ফ্র্যাঞ্চাইজি','মতামত','যোগাযোগ'];
+  const langs=['হোম','আমাদের সম্পর্কে','স্টেশন খুঁজুন','জ্বালানি ও পরিষেবা','অফার','মতামত','যোগাযোগ'];
   const to=(href:string)=>bn?href+'?lang=bn':href;
   return <header className={'m-header '+(scrolled||path!=='/'?'m-scrolled':'')+(open?' m-menu-open':'')}>
     <div className="m-header-inner">
       <Link className="m-logo" href={to('/')} onClick={()=>setOpen(false)} aria-label={name+' home'}>
-        <span className="m-logo-icon" aria-hidden="true"><i/><i/><i/></span><span>{name==='Riverbend Fuel Station'?'RIVERBEND':name.toUpperCase()}<small>FUEL &amp; ENERGY</small></span>
+        <span className="m-logo-icon" aria-hidden="true"><i/><i/><i/></span><span>{BRAND_MARK}<small>{BRAND_TAGLINE}</small></span>
       </Link>
       <nav className="m-nav" aria-label="Primary navigation">
         {nav.map(([href,label],i)=><Link key={href} href={to(href)} aria-current={href===path?'page':undefined} onClick={()=>setOpen(false)}>{bn?langs[i]:label}</Link>)}
@@ -111,7 +112,7 @@ function Rating({name,label}:{name:string;label:string}){
   return <fieldset className="m-rating"><legend>{label}</legend><div>{[1,2,3,4,5].map(n=><label key={n} className={n<=value?'filled':''}><input required type="radio" name={'rating-'+name} value={n} onChange={()=>set(n)} checked={value===n}/><span aria-hidden>★</span><span className="m-sr">{n} star{n===1?'':'s'}</span></label>)}</div></fieldset>
 }
 const categories=['General feedback','Service complaint','Fuel quality concern','Staff behaviour','Cleanliness','Payment issue','Suggestion','Appreciation','Other'];
-export function EnquiryForm({kind,stations,station='',bn=false,complaint=false}:{kind:'CONTACT'|'FEEDBACK'|'FRANCHISE';stations:Station[];station?:string;bn?:boolean;complaint?:boolean}){
+export function EnquiryForm({kind,stations,station='',bn=false,complaint=false}:{kind:'CONTACT'|'FEEDBACK';stations:Station[];station?:string;bn?:boolean;complaint?:boolean}){
   const [result,action,pending]=useActionState(submitWebsiteEnquiry,initial);
   const [category,setCategory]=useState(kind==='FEEDBACK'?(complaint?'Service complaint':'General feedback'):'General enquiry');
   return <form action={action} className="m-form">
@@ -119,15 +120,15 @@ export function EnquiryForm({kind,stations,station='',bn=false,complaint=false}:
     <div className="m-form-grid">
       <label>{bn?'নাম':'Full name'}<input name="name" autoComplete="name" required minLength={2} maxLength={200}/></label><label>Email address<input name="email" type="email" autoComplete="email" required maxLength={200}/></label>
       <label>Phone number<input name="phone" type="tel" autoComplete="tel" required minLength={7} maxLength={25}/></label>
-      {kind!=='FRANCHISE'&&<label>Station {kind==='FEEDBACK'?'(required)':'(optional)'}<select name="station" defaultValue={station} required={kind==='FEEDBACK'}><option value="">Select a station</option>{stations.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>}
-      {kind==='FRANCHISE'?<><input type="hidden" name="category" value="Franchise enquiry"/><label>Company / business name<input name="company" maxLength={200}/></label><label>Preferred location<input name="location" required maxLength={200}/></label><label>Business experience<input name="experience" required maxLength={200}/></label><label>Land availability<select name="land"><option value="">Select</option><option>Owned</option><option>Leased</option><option>Seeking land</option></select></label><label>Proposed investment range (optional)<input name="investment" maxLength={200} placeholder="Your own estimate"/></label></>:<label>Enquiry category<select name="category" value={category} onChange={e=>setCategory(e.target.value)}>{(kind==='FEEDBACK'?categories:['General enquiry','Station information','Payment support','Business enquiry','Other']).map(v=><option key={v}>{v}</option>)}</select></label>}
+      {<label>Station {kind==='FEEDBACK'?'(required)':'(optional)'}<select name="station" defaultValue={station} required={kind==='FEEDBACK'}><option value="">Select a station</option>{stations.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>}
+      {<label>Enquiry category<select name="category" value={category} onChange={e=>setCategory(e.target.value)}>{(kind==='FEEDBACK'?categories:['General enquiry','Station information','Payment support','Business enquiry','Other']).map(v=><option key={v}>{v}</option>)}</select></label>}
       {kind==='FEEDBACK'&&<><label>Visit date<input name="visitDate" type="date"/></label><label>Visit time<input name="visitTime" type="time"/></label><div className="m-full m-ratings">{[['overall','Overall experience'],['fuel','Fuel service'],['staff','Staff behaviour'],['cleanliness','Cleanliness'],['facility','Facilities']].map(([name,label])=><Rating key={name} name={name} label={label}/>)}</div></>}
       <label className="m-full">Subject<input name="subject" required minLength={2} maxLength={200}/></label>
-      <label className="m-full">{kind==='FEEDBACK'&&/complaint|concern|issue/i.test(category)?'Complaint details':kind==='FRANCHISE'?'Additional information':'Your message'}<textarea name="message" required minLength={5} maxLength={4000} rows={5}/></label>
+      <label className="m-full">{kind==='FEEDBACK'&&/complaint|concern|issue/i.test(category)?'Complaint details':'Your message'}<textarea name="message" required minLength={5} maxLength={4000} rows={5}/></label>
       {kind==='FEEDBACK'&&<label className="m-full">Optional receipt or supporting image (2 MB max)<input name="attachment" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"/></label>}
     </div>
     <label className="m-consent"><input name="consent" type="checkbox" required/> I consent to processing my information for this enquiry as described in the <Link href="/privacy">privacy policy</Link>.</label>
-    <button className="m-btn" disabled={pending}>{pending?'Sending…':kind==='FEEDBACK'?'Submit feedback':kind==='FRANCHISE'?'Send franchise enquiry':'Send enquiry'} ↗</button>
+    <button className="m-btn" disabled={pending}>{pending?'Sending…':kind==='FEEDBACK'?'Submit feedback':'Send enquiry'} ↗</button>
     {result.message&&<p role="status" className={'m-form-status '+(result.ok?'success':'error')}>{result.ok?'✓ ':''}{result.message}</p>}
   </form>
 }
